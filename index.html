@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pronomen Master: Dativ & Akkusativ</title>
+    <!-- Підключення Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення Google Fonts: Outfit та Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Підключення Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Підключення бібліотеки конфеті для святкування -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0B0F19',
+                        cardBg: '#131A2A',
+                        cardHover: '#1A2338',
+                        neonPurple: '#8B5CF6',
+                        neonCyan: '#06B6D4',
+                        neonPink: '#EC4899',
+                        neonGreen: '#10B981',
+                        neonAmber: '#F59E0B',
+                    },
+                    animation: {
+                        'bounce-short': 'bounceShort 0.5s ease-in-out 1',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'slide-up': 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        bounceShort: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Кастомні стилі для скролбару та скляного ефекту */
+        body {
+            background-color: #0B0F19;
+            color: #F8FAFC;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.12) 0%, transparent 40%);
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(19, 26, 42, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #A78BFA 0%, #22D3EE 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .chat-bubble-left {
+            border-radius: 18px 18px 18px 4px;
+        }
+
+        .chat-bubble-right {
+            border-radius: 18px 18px 4px 18px;
+        }
+
+        /* Кастомний скролбар */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1E293B;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neonPurple selection:text-white flex flex-col">
+
+    <!-- ВЕРХНЯ ПАНЕЛЬ НАВІГАЦІЇ ТА СТАТИСТИКИ -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Логотип -->
+            <button onclick="goHome()" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center shadow-lg shadow-neonPurple/20 group-hover:scale-105 transition-transform">
+                    <span class="font-display font-extrabold text-white text-lg">DE</span>
+                </div>
+                <div class="text-left">
+                    <h1 class="font-display font-bold text-lg leading-tight text-white">Pronomen<span class="text-neonCyan">Lab</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium">Dativ & Akkusativ</p>
+                </div>
+            </button>
+
+            <!-- Статистика та кнопка Шпаргалки -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Streak (Серія) -->
+                <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl" title="Серія правильних відповідей">
+                    <i data-lucide="flame" class="w-4 h-4 text-neonAmber fill-neonAmber"></i>
+                    <span id="streak-display" class="font-display font-bold text-sm text-amber-400">0</span>
+                </div>
+
+                <!-- XP (Досвід) -->
+                <div class="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 px-3 py-1.5 rounded-xl" title="Твої бали досвіду">
+                    <i data-lucide="zap" class="w-4 h-4 text-neonCyan fill-neonCyan"></i>
+                    <span id="xp-display" class="font-display font-bold text-sm text-cyan-300">0 XP</span>
+                </div>
+
+                <!-- Кнопка Шпаргалка -->
+                <button onclick="toggleCheatSheet(true)" class="flex items-center gap-1.5 bg-neonPurple/20 hover:bg-neonPurple/30 text-purple-300 border border-neonPurple/40 px-3.5 py-1.5 rounded-xl font-medium text-sm transition-all active:scale-95">
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                    <span>Шпаргалка</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ОСНОВНИЙ КОНТЕЙНЕР ДОДАТКУ -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex flex-col">
+
+        <!-- ЕКРАН 1: ГОЛОВНЕ МЕНЮ (ВИБІР РЕЖИМУ) -->
+        <section id="home-view" class="animate-fade-in space-y-8">
+            <!-- Вітальний банер -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-44 h-44 bg-neonPurple/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-10 w-44 h-44 bg-neonCyan/20 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 mb-3">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Граматика без нудьги
+                    </span>
+                    <h2 class="font-display text-2xl sm:text-4xl font-extrabold text-white mb-3 leading-tight">
+                        Прокачай <span class="gradient-text">Dativ & Akkusativ</span> у реальних ситуаціях!
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                        Забудь про нудні підручники. Обирай режим, листуйся в чаті, шукай помилки як детектив та збирай XP. Якщо забудеш форму — відкривай <button onclick="toggleCheatSheet(true)" class="text-purple-400 underline hover:text-purple-300 font-medium">Шпаргалку</button> у будь-який момент!
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-neonCyan"></span>
+                            <span>4 інтерактивні режими</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-neonPurple"></span>
+                            <span>32 унікальні завдання</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-neonGreen"></span>
+                            <span>Пояснення українською</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Сітка карток режимів -->
+            <div>
+                <h3 class="font-display font-bold text-lg text-slate-200 mb-4 flex items-center gap-2">
+                    <i data-lucide="gamepad-2" class="w-5 h-5 text-neonPurple"></i>
+                    Обери тренування:
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Режим 1 -->
+                    <button onclick="startMode(1)" class="glass-panel hover:bg-cardHover text-left p-6 rounded-2xl transition-all duration-200 border border-slate-800 hover:border-neonCyan/50 group relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-neonCyan flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="zap" class="w-6 h-6"></i>
+                                </div>
+                                <span id="badge-mode-1" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">10 завдань</span>
+                            </div>
+                            <h4 class="font-display font-bold text-xl text-white mb-1.5 group-hover:text-neonCyan transition-colors">1. Швидкий вибір</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                                Життєві ситуації про ігри, TikTok, школу та друзів. Обери правильний займенник та миттєво дізнайся правило.
+                            </p>
+                        </div>
+                        <div class="flex items-center text-xs font-semibold text-neonCyan gap-1">
+                            <span>Почати раунд</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- Режим 2 -->
+                    <button onclick="startMode(2)" class="glass-panel hover:bg-cardHover text-left p-6 rounded-2xl transition-all duration-200 border border-slate-800 hover:border-neonPurple/50 group relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-purple-500/15 text-neonPurple flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="message-circle" class="w-6 h-6"></i>
+                                </div>
+                                <span id="badge-mode-2" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">8 діалогів</span>
+                            </div>
+                            <h4 class="font-display font-bold text-xl text-white mb-1.5 group-hover:text-neonPurple transition-colors">2. Чат-переписка</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                                Реалістичний месенджер німецьких підлітків. Заповнюй пропуски в повідомленнях, зокрема комбінації типу <i>«Gib es mir!»</i>.
+                            </p>
+                        </div>
+                        <div class="flex items-center text-xs font-semibold text-neonPurple gap-1">
+                            <span>Відкрити месенджер</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- Режим 3 -->
+                    <button onclick="startMode(3)" class="glass-panel hover:bg-cardHover text-left p-6 rounded-2xl transition-all duration-200 border border-slate-800 hover:border-neonPink/50 group relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-pink-500/15 text-neonPink flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="search-check" class="w-6 h-6"></i>
+                                </div>
+                                <span id="badge-mode-3" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">7 справ</span>
+                            </div>
+                            <h4 class="font-display font-bold text-xl text-white mb-1.5 group-hover:text-neonPink transition-colors">3. Детектив помилок</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                                Хтось наробив типових помилок у реченнях! Клікни на хибне слово та заміни його на правильну форму займенника.
+                            </p>
+                        </div>
+                        <div class="flex items-center text-xs font-semibold text-neonPink gap-1">
+                            <span>Почати розслідування</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+
+                    <!-- Режим 4 -->
+                    <button onclick="startMode(4)" class="glass-panel hover:bg-cardHover text-left p-6 rounded-2xl transition-all duration-200 border border-slate-800 hover:border-neonAmber/50 group relative overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-neonAmber flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <i data-lucide="puzzle" class="w-6 h-6"></i>
+                                </div>
+                                <span id="badge-mode-4" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-400">7 речень</span>
+                            </div>
+                            <h4 class="font-display font-bold text-xl text-white mb-1.5 group-hover:text-neonAmber transition-colors">4. Конструктор речень</h4>
+                            <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                                Збери речення зі слів у правильному порядку! Відпрацюй золоте правило: <b>спочатку Akkusativ, потім Dativ</b> (<i>Ich gebe es dir</i>).
+                            </p>
+                        </div>
+                        <div class="flex items-center text-xs font-semibold text-neonAmber gap-1">
+                            <span>Скласти речення</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 2: ІГРОВА ЗОНА ВПРАВ -->
+        <section id="exercise-view" class="hidden flex-1 flex flex-col animate-fade-in">
+            <!-- Верхня панель прогресу вправи -->
+            <div class="flex items-center gap-3 mb-6">
+                <button onclick="goHome()" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 transition-colors" title="Повернутися в меню">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div class="flex-1 bg-slate-800/90 h-3 rounded-full overflow-hidden p-0.5 border border-slate-700/50">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-neonPurple to-neonCyan rounded-full transition-all duration-500 w-0"></div>
+                </div>
+                <span id="question-counter" class="font-display font-bold text-sm text-slate-300 min-w-[3.5rem] text-right">1 / 10</span>
+            </div>
+
+            <!-- Заголовок режиму та кнопка підказки -->
+            <div class="flex items-center justify-between mb-4">
+                <span id="mode-tag" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-lg bg-neonPurple/20 text-purple-300 border border-neonPurple/30">
+                    Режим
+                </span>
+                <button id="hint-btn" onclick="showHint()" class="flex items-center gap-1.5 text-xs font-semibold text-amber-400 hover:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/25 px-3 py-1.5 rounded-xl transition-all">
+                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                    <span>Підказка</span>
+                </button>
+            </div>
+
+            <!-- Блок підказки (прихований за замовчуванням) -->
+            <div id="hint-box" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-sm flex items-start gap-2.5 animate-fade-in">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                <p id="hint-text"></p>
+            </div>
+
+            <!-- Динамічний контейнер для контенту завдання -->
+            <div id="question-container" class="glass-panel rounded-3xl p-5 sm:p-8 flex-1 flex flex-col justify-center">
+                <!-- Контент генерується через JS -->
+            </div>
+
+            <!-- Панель зворотного зв'язку (пояснення + кнопка Далі) -->
+            <div id="feedback-panel" class="hidden mt-4 rounded-2xl p-5 border transition-all animate-slide-up">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                        <div id="feedback-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 mt-0.5"></div>
+                        <div>
+                            <h4 id="feedback-title" class="font-display font-bold text-lg"></h4>
+                            <p id="feedback-explanation" class="text-sm text-slate-200 mt-1 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <button id="next-btn" onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 rounded-xl font-display font-bold text-sm text-white shadow-lg transition-all active:scale-95 shrink-0 flex items-center justify-center gap-2">
+                        <span>Далі</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 3: ФІНАЛЬНІ РЕЗУЛЬТАТИ РАУНДУ -->
+        <section id="results-view" class="hidden flex-1 flex flex-col items-center justify-center text-center animate-slide-up py-6">
+            <div class="glass-panel rounded-3xl p-8 sm:p-10 max-w-lg w-full relative overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-b from-neonPurple/10 to-transparent pointer-events-none"></div>
+                
+                <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-neonPurple to-neonCyan flex items-center justify-center shadow-xl shadow-neonPurple/30 mb-5 animate-bounce-short">
+                    <i data-lucide="trophy" class="w-10 h-10 text-white"></i>
+                </div>
+
+                <span id="rank-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 mb-2">
+                    Pronomen-Profi
+                </span>
+                
+                <h2 class="font-display text-3xl font-extrabold text-white mb-2">Раунд завершено!</h2>
+                <p id="results-message" class="text-slate-300 text-sm mb-6">Чудова робота! Ти впевнено орієнтуєшся у відмінках.</p>
+
+                <!-- Картки статистики раунду -->
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                        <p class="text-xs text-slate-400 mb-1">Точність</p>
+                        <p id="result-accuracy" class="font-display text-2xl font-extrabold text-neonGreen">100%</p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+                        <p class="text-xs text-slate-400 mb-1">Зароблено XP</p>
+                        <p id="result-xp" class="font-display text-2xl font-extrabold text-neonCyan">+100 XP</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button onclick="restartCurrentMode()" class="flex-1 py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-display font-bold text-sm transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <span>Пройти ще раз</span>
+                    </button>
+                    <button onclick="goHome()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-neonPurple to-neonCyan hover:opacity-90 text-white font-display font-bold text-sm shadow-lg shadow-neonPurple/25 transition-all flex items-center justify-center gap-2">
+                        <span>Інші вправи</span>
+                        <i data-lucide="grid" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- МОДАЛЬНЕ ВІКНО: ШПАРГАЛКА (CHEAT-SHEET) -->
+    <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-sm animate-fade-in">
+        <div class="bg-cardBg border border-slate-700/80 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Шапка модального вікна -->
+            <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-neonPurple/20 text-neonPurple flex items-center justify-center">
+                        <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-white">Шпаргалка: Personalpronomen</h3>
+                </div>
+                <button onclick="toggleCheatSheet(false)" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Контент шпаргалки з прокруткою -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+                
+                <!-- Таблиця відмінювання -->
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-slate-400 mb-3">1. Таблиця займенників</h4>
+                    <div class="overflow-x-auto rounded-2xl border border-slate-800">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-900/90 border-b border-slate-800">
+                                    <th class="py-3 px-4 font-display font-bold text-slate-300">Nominativ (Хто?)</th>
+                                    <th class="py-3 px-4 font-display font-bold text-neonCyan">Akkusativ (Кого? Що?)</th>
+                                    <th class="py-3 px-4 font-display font-bold text-neonPurple">Dativ (Кому? Чому?)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-800/70 bg-slate-900/40">
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">ich <span class="text-slate-500 text-xs">(я)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">mich <span class="text-slate-500 font-normal text-xs">(мене)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">mir <span class="text-slate-500 font-normal text-xs">(мені)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">du <span class="text-slate-500 text-xs">(ти)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">dich <span class="text-slate-500 font-normal text-xs">(тебе)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">dir <span class="text-slate-500 font-normal text-xs">(тобі)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">er <span class="text-slate-500 text-xs">(він)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">ihn <span class="text-slate-500 font-normal text-xs">(його)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">ihm <span class="text-slate-500 font-normal text-xs">(йому)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">sie <span class="text-slate-500 text-xs">(вона)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">sie <span class="text-slate-500 font-normal text-xs">(її)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">ihr <span class="text-slate-500 font-normal text-xs">(їй)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">es <span class="text-slate-500 text-xs">(воно)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">es <span class="text-slate-500 font-normal text-xs">(його/це)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">ihm <span class="text-slate-500 font-normal text-xs">(йому)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">wir <span class="text-slate-500 text-xs">(ми)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">uns <span class="text-slate-500 font-normal text-xs">(нас)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">uns <span class="text-slate-500 font-normal text-xs">(нам)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">ihr <span class="text-slate-500 text-xs">(ви)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">euch <span class="text-slate-500 font-normal text-xs">(вас)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">euch <span class="text-slate-500 font-normal text-xs">(вам)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-2.5 px-4 font-medium text-slate-200">sie / Sie <span class="text-slate-500 text-xs">(вони / Ви)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-cyan-300">sie / Sie <span class="text-slate-500 font-normal text-xs">(їх / Вас)</span></td>
+                                    <td class="py-2.5 px-4 font-bold text-purple-300">ihnen / Ihnen <span class="text-slate-500 font-normal text-xs">(їм / Вам)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Дієслова-маркери та прийменники -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dativ блок -->
+                    <div class="bg-purple-950/20 border border-neonPurple/30 rounded-2xl p-4">
+                        <h5 class="font-display font-bold text-purple-300 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-neonPurple"></span>
+                            Завжди вимагають DATIV:
+                        </h5>
+                        <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5">
+                            <li><b class="text-white">helfen</b> — допомагати (<i>Hilf mir!</i>)</li>
+                            <li><b class="text-white">danken</b> — дякувати (<i>Ich danke dir.</i>)</li>
+                            <li><b class="text-white">gefallen</b> — подобатися (<i>Es gefällt ihm.</i>)</li>
+                            <li><b class="text-white">gehören</b> — належати (<i>Das gehört ihr.</i>)</li>
+                            <li><b class="text-white">schmecken</b> — смакувати (<i>Schmeckt es euch?</i>)</li>
+                            <li><b class="text-white">passen</b> — пасувати/підходити (<i>Passt es dir?</i>)</li>
+                            <li><b class="text-white">gratulieren</b> — вітати (<i>Wir gratulieren ihm.</i>)</li>
+                        </ul>
+                    </div>
+
+                    <!-- Akkusativ блок -->
+                    <div class="bg-cyan-950/20 border border-neonCyan/30 rounded-2xl p-4">
+                        <h5 class="font-display font-bold text-cyan-300 mb-2 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-neonCyan"></span>
+                            Завжди вимагають AKKUSATIV:
+                        </h5>
+                        <p class="text-xs text-cyan-200/80 mb-2"><b>Прийменники:</b> für, ohne, gegen, um, durch</p>
+                        <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5">
+                            <li><b class="text-white">sehen</b> — бачити (<i>Ich sehe dich.</i>)</li>
+                            <li><b class="text-white">lieben / mögen</b> — любити (<i>Ich mag ihn.</i>)</li>
+                            <li><b class="text-white">besuchen</b> — відвідувати (<i>Besuchst du uns?</i>)</li>
+                            <li><b class="text-white">fragen</b> — запитувати (<i>Frag sie mal!</i>)</li>
+                            <li><b class="text-white">anrufen</b> — телефонувати (<i>Ruf mich an!</i>)</li>
+                            <li><b class="text-white">verstehen</b> — розуміти (<i>Verstehst du ihn?</i>)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Золоте правило порядку слів -->
+                <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4">
+                    <h5 class="font-display font-bold text-amber-300 text-sm mb-1 flex items-center gap-1.5">
+                        <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+                        Лайфхак: Якщо в реченні два займенники
+                    </h5>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        Якщо і прямий додаток (річ), і непрямий (людина) виражені займенниками, то <b class="text-cyan-300">Akkusativ завжди стоїть ПЕРЕД Dativ</b>:<br>
+                        <span class="inline-block mt-1 font-mono bg-slate-900 px-2.5 py-1 rounded-lg text-white">
+                            Gib <span class="text-cyan-400 font-bold">es</span> (Akk) <span class="text-purple-400 font-bold">mir</span> (Dat)! — Дай це мені!
+                        </span>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT ЛОГІКА ТА БАЗА ВПРАВ -->
+    <script>
+        // ==========================================
+        // 1. БАЗА ДАНИХ ВПРАВ (4 РЕЖИМИ)
+        // ==========================================
+
+        // РЕЖИМ 1: Швидкий вибір (10 речень)
+        const mode1Data = [
+            {
+                context: "🎮 Ігри та стріми",
+                sentence: "Der neue Boss im Game ist echt schwer. Kannst du ___ bitte helfen?",
+                options: ["mich", "mir", "ich"],
+                correct: "mir",
+                hint: "Зверни увагу на дієслово «helfen» (допомагати).",
+                explanation: "Дієслово «helfen» (допомагати кому?) завжди вимагає Dativ. Для «ich» форма Dativ — це «mir»."
+            },
+            {
+                context: "📱 TikTok & Reels",
+                sentence: "Hast du Leas neues Tanzvideo gesehen? Ich finde ___ mega cool!",
+                options: ["es", "ihm", "ihn"],
+                correct: "es",
+                hint: "Слово «das Video» середнього роду. Дієслово «finden» вимагає Akkusativ.",
+                explanation: "«Das Video» (воно — es). Після «finden» (вважати кого/що яким) вживається Akkusativ. У середньому роді Akkusativ = «es»."
+            },
+            {
+                context: "🎧 Музика",
+                sentence: "Kennst du den Rapper Apache 207? Meine Schwester hört ___ jeden Tag.",
+                options: ["ihm", "ihn", "er"],
+                correct: "ihn",
+                hint: "Дієслово «hören» (слухати кого? що?) керує знахідним відмінком (Akkusativ).",
+                explanation: "«Der Rapper» — чоловічий рід (er). Дієслово «hören» вимагає Akkusativ (кого?), тому «er» змінюється на «ihn»."
+            },
+            {
+                context: "👟 Шкільний стиль",
+                sentence: "Coole Sneaker! Stehen ___ echt gut, Lukas!",
+                options: ["dir", "dich", "du"],
+                correct: "dir",
+                hint: "Дієслово «stehen» у значенні «пасувати комусь» вимагає Dativ.",
+                explanation: "«Jemandem stehen» (пасувати комусь) вимагає Dativ. Для «du» (ти) форма Dativ — «dir»."
+            },
+            {
+                context: "🎉 День народження",
+                sentence: "Heute hat Mia Geburtstag. Wir kaufen ein Geschenk für ___.",
+                options: ["ihr", "sie", "ihnen"],
+                correct: "sie",
+                hint: "Подивись на прийменник «für» (для).",
+                explanation: "Прийменник «für» (для) завжди вимагає Akkusativ! Для «sie» (вона) у Akkusativ форма залишається «sie»."
+            },
+            {
+                context: "🍕 Перерва в школі",
+                sentence: "Hier ist die Pizza für euch! Schmeckt sie ___?",
+                options: ["euch", "ihr", "uns"],
+                correct: "euch",
+                hint: "Питання звернене до групи друзів («ви» — ihr). Дієслово «schmecken» вимагає Dativ.",
+                explanation: "«Schmecken» (смакувати кому?) вимагає Dativ. Для займенника «ihr» (ви) форма Dativ — «euch»."
+            },
+            {
+                context: "📞 Дзвінок другу",
+                sentence: "Ich habe jetzt keine Zeit. Ich rufe ___ später an!",
+                options: ["dir", "dich", "du"],
+                correct: "dich",
+                hint: "Дієслово «anrufen» (телефонувати комусь) у німецькій мові вимагає Akkusativ, на відміну від української!",
+                explanation: "Увага, пастка! «Anrufen» вимагає Akkusativ (кого?), а не Dativ. Тому правильна форма — «dich»."
+            },
+            {
+                context: "🎒 Загублена річ",
+                sentence: "Da liegt ein iPhone auf dem Tisch. Gehört es ___?",
+                options: ["ihm", "ihn", "er"],
+                correct: "ihm",
+                hint: "Дієслово «gehören» (належати кому?) — класичне дієслово Dativ.",
+                explanation: "«Gehören» завжди вимагає Dativ (належати кому?). Для чоловічого роду (він — er) Dativ буде «ihm»."
+            },
+            {
+                context: "🎬 Кінотеатр",
+                sentence: "Wir gehen heute ins Kino. Kommst du ohne ___?",
+                options: ["uns", "wir", "euch"],
+                correct: "uns",
+                hint: "Прийменник «ohne» (без) завжди керує відмінком Akkusativ.",
+                explanation: "Прийменник «ohne» завжди вимагає Akkusativ. Для «wir» (ми) форма Akkusativ — «uns»."
+            },
+            {
+                context: "🏆 Перемога в турнірі",
+                sentence: "Ihr habt das Match gewonnen! Der Trainer gratuliert ___.",
+                options: ["euch", "ihr", "sie"],
+                correct: "euch",
+                hint: "Дієслово «gratulieren» (вітати когось) у німецькій мові вживається з Dativ.",
+                explanation: "«Gratulieren» завжди вимагає Dativ (кому?). Для «ihr» (ви) форма у Dativ — «euch»."
+            }
+        ];
+
+        // РЕЖИМ 2: Чат-переписка (8 діалогів)
+        const mode2Data = [
+            {
+                contactName: "Jonas 🎮",
+                status: "online",
+                messages: [
+                    { sender: "them", text: "Hey! Hast du die Mathe-Hausaufgaben gemacht? Ich verstehe die Aufgabe 3 nicht 😭" },
+                    { sender: "me", text: "Ja, ist voll easy! Soll ich ___ die Lösung schicken?", blank: true }
+                ],
+                options: ["dir", "dich", "du"],
+                correct: "dir",
+                hint: "Кому надіслати розв'язок? (schicken + Dativ + Akkusativ).",
+                explanation: "Кому? — тобі (Dativ). Для «du» форма Dativ — «dir» (надіслати тобі розв'язок)."
+            },
+            {
+                contactName: "Lena ✨",
+                status: "schreibt...",
+                messages: [
+                    { sender: "them", text: "Schau mal, ich habe mir eine neue Jacke gekauft! Wie findest du sie?" },
+                    { sender: "me", text: "Mega! Die Farbe steht ___ richtig gut! 😍", blank: true }
+                ],
+                options: ["dich", "dir", "ihr"],
+                correct: "dir",
+                hint: "Співрозмовник звертається на «ти». Дієслово «stehen» (пасувати) = Dativ.",
+                explanation: "«Stehen» у значенні «пасувати комусь» вимагає Dativ. Оскільки це діалог на «ти», обираємо «dir»."
+            },
+            {
+                contactName: "Max 🏀",
+                status: "online",
+                messages: [
+                    { sender: "them", text: "Hast du meinen Basketball? Ich brauche ihn fürs Training." },
+                    { sender: "me", text: "Ja, ich bringe ___ morgen mit in die Schule!", blank: true }
+                ],
+                options: ["ihm", "ihn", "es"],
+                correct: "ihn",
+                hint: "Der Basketball — чоловічий рід. Дієслово «mitbringen» (принести кого/що?) вимагає Akkusativ.",
+                explanation: "«Der Basketball» (він — er) у Akkusativ (принести що?) стає «ihn»."
+            },
+            {
+                contactName: "Sophie 🌸",
+                status: "zuletzt online 14:20",
+                messages: [
+                    { sender: "them", text: "Tom ist heute so traurig. Weißt du, was los ist?" },
+                    { sender: "me", text: "Keine Ahnung, frag ___ doch einfach mal!", blank: true }
+                ],
+                options: ["ihm", "ihn", "er"],
+                correct: "ihn",
+                hint: "Дієслово «fragen» (запитати кого?) вимагає Akkusativ.",
+                explanation: "«Fragen» вимагає Akkusativ (запитати кого? — Тома). Тому «er» змінюється на «ihn»."
+            },
+            {
+                contactName: "Tim 🎧",
+                status: "online",
+                messages: [
+                    { sender: "them", text: "Kannst du mir deinen Kopfhörer leihen? Meiner ist kaputt." },
+                    { sender: "me", text: "Klar, kein Problem! Ich gebe ___ gleich nach dem Unterricht.", blank: true }
+                ],
+                options: ["es dir", "ihn dir", "dir ihn"],
+                correct: "ihn dir",
+                hint: "Der Kopfhörer (чол. рід = ihn). Пам'ятай правило: спочатку Akkusativ, потім Dativ!",
+                explanation: "«Der Kopfhörer» у Akkusativ = «ihn», тобі (Dativ) = «dir». Коли обидва додатки є займенниками, Akkusativ іде першим: «ihn dir»!"
+            },
+            {
+                contactName: "Elena 🎨",
+                status: "online",
+                messages: [
+                    { sender: "them", text: "Kommen Ben und Mia auch zur Party am Samstag?" },
+                    { sender: "me", text: "Ja, ich habe ___ gestern eine Einladung geschickt.", blank: true }
+                ],
+                options: ["sie", "ihnen", "euch"],
+                correct: "ihnen",
+                hint: "Бен і Міа — це «вони» (sie). Надіслати кому? (Dativ).",
+                explanation: "Надіслати запрошення кому? — їм (Dativ множини). Форма Dativ для «sie» (вони) — «ihnen»."
+            },
+            {
+                contactName: "Lukas ⚡",
+                status: "online",
+                messages: [
+                    { sender: "them", text: "Danke, dass du mir bei dem Projekt geholfen hast!" },
+                    { sender: "me", text: "Gerne! Du hilfst ___ ja auch immer 😊", blank: true }
+                ],
+                options: ["mich", "mir", "ich"],
+                correct: "mir",
+                hint: "Ти допомагаєш мені. Дієслово «helfen» = Dativ.",
+                explanation: "Після «helfen» завжди стоїть Dativ. Для «ich» форма Dativ — «mir»."
+            },
+            {
+                contactName: "Mama ❤️",
+                status: "online",
+                messages: [
+                    { sender: "them", text: "Das Essen ist fertig! Wo seid ihr?" },
+                    { sender: "me", text: "Wir sind gleich da! Warte bitte nicht auf ___.", blank: true }
+                ],
+                options: ["uns", "wir", "euch"],
+                correct: "uns",
+                hint: "Вираз «warten auf + Akkusativ» (чекати на когось). Ми = wir.",
+                explanation: "Дієслово «warten auf» вимагає Akkusativ (на кого? — на нас). Для «wir» форма Akkusativ — «uns»."
+            }
+        ];
+
+        // РЕЖИМ 3: Детектив помилок (7 речень)
+        const mode3Data = [
+            {
+                words: ["Ich", "danke", "dich", "für", "deine", "schnelle", "Hilfe!"],
+                errorIndex: 2,
+                options: ["dir", "du", "ihr"],
+                correct: "dir",
+                hint: "Перевір керування дієслова «danken» (дякувати).",
+                explanation: "Дієслово «danken» (дякувати кому?) вимагає Dativ, а не Akkusativ. Правильно: «Ich danke dir»."
+            },
+            {
+                words: ["Meine", "Oma", "ist", "krank.", "Ich", "besuche", "ihr", "heute."],
+                errorIndex: 6,
+                options: ["sie", "ihm", "ihn"],
+                correct: "sie",
+                hint: "Дієслово «besuchen» (відвідувати кого?) вимагає знахідного відмінка (Akkusativ).",
+                explanation: "«Besuchen» вимагає Akkusativ (відвідувати кого? — бабусю, sie). Форма Dativ «ihr» тут помилкова."
+            },
+            {
+                words: ["Das", "neue", "iPhone", "gefällt", "mich", "wirklich", "sehr."],
+                errorIndex: 4,
+                options: ["mir", "ich", "mein"],
+                correct: "mir",
+                hint: "Дієслово «gefallen» (подобатися кому?) вимагає Dativ.",
+                explanation: "«Gefallen» (подобатися кому?) керує відмінком Dativ. Для «ich» правильна форма — «mir»."
+            },
+            {
+                words: ["Wo", "ist", "Paul?", "Ich", "sehe", "ihm", "nirgends."],
+                errorIndex: 5,
+                options: ["ihn", "er", "es"],
+                correct: "ihn",
+                hint: "Дієслово «sehen» (бачити кого?) вимагає Akkusativ.",
+                explanation: "«Sehen» вимагає Akkusativ (бачити кого? — Пауля). Для «er» Akkusativ — «ihn», а не «ihm»."
+            },
+            {
+                words: ["Dieser", "Kuchen", "ist", "speziell", "für", "dir", "gebacken."],
+                errorIndex: 5,
+                options: ["dich", "du", "ihm"],
+                correct: "dich",
+                hint: "Зверни увагу на прийменник «für» перед займенником.",
+                explanation: "Після прийменника «für» завжди вживається Akkusativ! Тому «für dich», а не «für dir»."
+            },
+            {
+                words: ["Wie", "geht", "es", "euch?", "Geht", "es", "ihr", "gut?"],
+                errorIndex: 6,
+                options: ["euch", "sie", "wir"],
+                correct: "euch",
+                hint: "У першому реченні звертання до «euch» (вам). Друге речення продовжує ту саму думку.",
+                explanation: "У конструкції «Wie geht es + Dativ» для займенника «ihr» (ви) форма Dativ — «euch»."
+            },
+            {
+                words: ["Ich", "habe", "ein", "Geheimnis,", "aber", "ich", "sage", "dir", "es", "nicht."],
+                errorIndex: 7,
+                options: ["es dir", "es dich", "ihn dir"],
+                fixedFullReplace: true, // Спеціальний прапорець для заміни двох слів
+                replaceCount: 2,
+                hint: "Подивись на порядок займенників «dir es» у кінці речення.",
+                explanation: "Коли в реченні два займенники, Akkusativ («es») завжди стоїть ПЕРЕД Dativ («dir»): «ich sage es dir nicht»."
+            }
+        ];
+
+        // РЕЖИМ 4: Конструктор речень (7 речень)
+        const mode4Data = [
+            {
+                translation: "Дай це мені, будь ласка!",
+                words: ["Gib", "es", "mir", "bitte!"],
+                correct: ["Gib", "es", "mir", "bitte!"],
+                hint: "Наказовий спосіб (Gib). Спочатку Akkusativ (es), потім Dativ (mir).",
+                explanation: "Два займенники поруч: прямий додаток у Akkusativ («es») стоїть перед непрямим у Dativ («mir»)."
+            },
+            {
+                translation: "Він купує їй морозиво.",
+                words: ["Er", "kauft", "ihr", "ein", "Eis."],
+                correct: ["Er", "kauft", "ihr", "ein", "Eis."],
+                hint: "Тут «ein Eis» — іменник, а «ihr» (їй) — займенник у Dativ. Займенник іде перед іменником!",
+                explanation: "Коли один додаток — займенник («ihr» у Dativ), а інший — іменник («ein Eis»), займенник ставиться першим."
+            },
+            {
+                translation: "Я покажу їх (фотографії) тобі завтра.",
+                words: ["Ich", "zeige", "sie", "dir", "morgen."],
+                correct: ["Ich", "zeige", "sie", "dir", "morgen."],
+                hint: "Фотографії (sie — Akkusativ) + тобі (dir — Dativ). Спочатку Akkusativ!",
+                explanation: "Обидва додатки є займенниками: спочатку Akkusativ («sie»), потім Dativ («dir»)."
+            },
+            {
+                translation: "Чому ти не відповідаєш мені?",
+                words: ["Warum", "antwortest", "du", "mir", "nicht?"],
+                correct: ["Warum", "antwortest", "du", "mir", "nicht?"],
+                hint: "Питання починається з «Warum», далі дієслово, підмет «du» та займенник у Dativ («mir»).",
+                explanation: "Дієслово «antworten» (відповідати кому?) вимагає Dativ — «mir»."
+            },
+            {
+                translation: "Ми пояснюємо це вам ще раз.",
+                words: ["Wir", "erklären", "es", "euch", "noch", "einmal."],
+                correct: ["Wir", "erklären", "es", "euch", "noch", "einmal."],
+                hint: "Пояснюємо що? (es — Akk) кому? (euch — Dat). Спочатку Akkusativ!",
+                explanation: "За правилом порядку займенників: Akkusativ («es») стоїть перед Dativ («euch»)."
+            },
+            {
+                translation: "Вона приносить йому книгу.",
+                words: ["Sie", "bringt", "ihm", "das", "Buch."],
+                correct: ["Sie", "bringt", "ihm", "das", "Buch."],
+                hint: "Йому = ihm (Dativ). Займенник «ihm» ставиться перед іменником «das Buch».",
+                explanation: "Принести кому? — йому («ihm», Dativ). Займенник завжди випереджає іменник."
+            },
+            {
+                translation: "Ти можеш надіслати його (посилання) нам?",
+                words: ["Kannst", "du", "ihn", "uns", "schicken?"],
+                correct: ["Kannst", "du", "ihn", "uns", "schicken?"],
+                hint: "Der Link (чол. рід = ihn у Akkusativ), нам = uns (Dativ). Інфінітив «schicken» у самому кінці.",
+                explanation: "Після підмета «du» йде Akkusativ («ihn»), далі Dativ («uns»), а дієслово «schicken» закриває рамку в кінці."
+            }
+        ];
+
+        // ==========================================
+        // 2. СТАН ДОДАТКУ (STATE)
+        // ==========================================
+        let state = {
+            xp: 0,
+            streak: 0,
+            currentMode: null,
+            questions: [],
+            currentIndex: 0,
+            correctCount: 0,
+            roundXp: 0,
+            answered: false,
+            // Для режиму 3 (Детектив)
+            selectedWordIndex: null,
+            // Для режиму 4 (Конструктор)
+            builtWords: [],
+            availableWords: []
+        };
+
+        // Ініціалізація іконок при завантаженні
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+        });
+
+        // ==========================================
+        // 3. НАВІГАЦІЯ ТА UI УТИЛІТИ
+        // ==========================================
+        function updateStatsUI() {
+            document.getElementById("xp-display").textContent = `${state.xp} XP`;
+            document.getElementById("streak-display").textContent = state.streak;
+        }
+
+        function toggleCheatSheet(show) {
+            const modal = document.getElementById("cheatsheet-modal");
+            if (show) {
+                modal.classList.remove("hidden");
+            } else {
+                modal.classList.add("hidden");
+            }
+        }
+
+        function goHome() {
+            document.getElementById("home-view").classList.remove("hidden");
+            document.getElementById("exercise-view").classList.add("hidden");
+            document.getElementById("results-view").classList.add("hidden");
+            state.currentMode = null;
+        }
+
+        function showHint() {
+            const q = state.questions[state.currentIndex];
+            const hintBox = document.getElementById("hint-box");
+            document.getElementById("hint-text").textContent = q.hint;
+            hintBox.classList.remove("hidden");
+        }
+
+        // ==========================================
+        // 4. ЗАПУСК РЕЖИМІВ ТА РЕНДЕР ЗАВДАНЬ
+        // ==========================================
+        function startMode(modeNumber) {
+            state.currentMode = modeNumber;
+            state.currentIndex = 0;
+            state.correctCount = 0;
+            state.roundXp = 0;
+            state.answered = false;
+
+            const modeTitles = {
+                1: "Режим 1: Швидкий вибір",
+                2: "Режим 2: Чат-переписка",
+                3: "Режим 3: Детектив помилок",
+                4: "Режим 4: Конструктор речень"
+            };
+
+            if (modeNumber === 1) state.questions = [...mode1Data];
+            if (modeNumber === 2) state.questions = [...mode2Data];
+            if (modeNumber === 3) state.questions = [...mode3Data];
+            if (modeNumber === 4) state.questions = [...mode4Data];
+
+            document.getElementById("mode-tag").textContent = modeTitles[modeNumber];
+            document.getElementById("home-view").classList.add("hidden");
+            document.getElementById("results-view").classList.add("hidden");
+            document.getElementById("exercise-view").classList.remove("hidden");
+
+            renderQuestion();
+        }
+
+        function restartCurrentMode() {
+            if (state.currentMode) {
+                startMode(state.currentMode);
+            }
+        }
+
+        function renderQuestion() {
+            state.answered = false;
+            state.selectedWordIndex = null;
+
+            const q = state.questions[state.currentIndex];
+            const total = state.questions.length;
+
+            // Оновлення прогрес-бару
+            const progressPercent = ((state.currentIndex) / total) * 100;
+            document.getElementById("progress-bar").style.width = `${progressPercent}%`;
+            document.getElementById("question-counter").textContent = `${state.currentIndex + 1} / ${total}`;
+
+            // Скидання підказки та панелі фідбеку
+            document.getElementById("hint-box").classList.add("hidden");
+            document.getElementById("feedback-panel").classList.add("hidden");
+
+            const container = document.getElementById("question-container");
+            container.innerHTML = "";
+
+            if (state.currentMode === 1) renderMode1(q, container);
+            if (state.currentMode === 2) renderMode2(q, container);
+            if (state.currentMode === 3) renderMode3(q, container);
+            if (state.currentMode === 4) renderMode4(q, container);
+
+            lucide.createIcons();
+        }
+
+        // --- РЕНДЕР РЕЖИМУ 1: ШВИДКИЙ ВИБІР ---
+        function renderMode1(q, container) {
+            const parts = q.sentence.split("___");
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <span class="inline-block px-3 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-medium">
+                        ${q.context}
+                    </span>
+                    <p class="font-display text-xl sm:text-2xl font-bold text-white leading-relaxed">
+                        ${parts[0]}<span id="blank-slot" class="inline-block min-w-[4.5rem] px-3 py-0.5 mx-1 text-center border-b-2 border-neonCyan text-neonCyan bg-cyan-500/10 rounded-t-lg">___</span>${parts[1]}
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                        ${q.options.map(opt => `
+                            <button onclick="checkMode1('${opt}', this)" class="option-btn py-3.5 px-5 rounded-2xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 font-display font-bold text-lg text-white transition-all active:scale-95">
+                                ${opt}
+                            </button>
+                        `).join("")}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkMode1(selected, btnElement) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selected === q.correct;
+
+            const blankSlot = document.getElementById("blank-slot");
+            blankSlot.textContent = selected;
+
+            const allBtns = document.querySelectorAll(".option-btn");
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent.trim() === q.correct) {
+                    btn.classList.remove("bg-slate-800/90", "border-slate-700");
+                    btn.classList.add("bg-emerald-500/20", "border-emerald-500", "text-emerald-300");
+                } else if (btn === btnElement && !isCorrect) {
+                    btn.classList.remove("bg-slate-800/90", "border-slate-700");
+                    btn.classList.add("bg-rose-500/20", "border-rose-500", "text-rose-300", "animate-shake");
+                } else {
+                    btn.classList.add("opacity-40");
+                }
+            });
+
+            if (isCorrect) {
+                blankSlot.classList.replace("text-neonCyan", "text-emerald-400");
+                blankSlot.classList.replace("border-neonCyan", "border-emerald-400");
+            } else {
+                blankSlot.classList.replace("text-neonCyan", "text-rose-400");
+                blankSlot.classList.replace("border-neonCyan", "border-rose-400");
+            }
+
+            handleAnswerResult(isCorrect, q.explanation);
+        }
+
+        // --- РЕНДЕР РЕЖИМУ 2: ЧАТ-ПЕРЕПИСКА ---
+        function renderMode2(q, container) {
+            const msg1 = q.messages[0];
+            const msg2Parts = q.messages[1].text.split("___");
+
+            container.innerHTML = `
+                <div class="max-w-md mx-auto w-full bg-slate-950/90 border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
+                    <!-- Шапка чату -->
+                    <div class="bg-slate-900 px-4 py-3 border-b border-slate-800 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-neonPurple to-neonPink flex items-center justify-center font-display font-bold text-sm text-white">
+                            ${q.contactName.charAt(0)}
+                        </div>
+                        <div>
+                            <p class="font-display font-bold text-sm text-white leading-tight">${q.contactName}</p>
+                            <p class="text-[11px] text-emerald-400">${q.status}</p>
+                        </div>
+                    </div>
+
+                    <!-- Повідомлення -->
+                    <div class="p-4 space-y-3 bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:16px_16px]">
+                        <!-- Вхідне повідомлення -->
+                        <div class="flex justify-start">
+                            <div class="bg-slate-800 text-slate-100 px-4 py-2.5 chat-bubble-left max-w-[85%] text-sm leading-relaxed shadow">
+                                ${msg1.text}
+                            </div>
+                        </div>
+
+                        <!-- Вихідне повідомлення з пропуском -->
+                        <div class="flex justify-end">
+                            <div class="bg-neonPurple/30 border border-neonPurple/50 text-white px-4 py-2.5 chat-bubble-right max-w-[85%] text-sm leading-relaxed shadow">
+                                ${msg2Parts[0]}<span id="chat-blank" class="inline-block min-w-[3.5rem] px-2 py-0.5 mx-0.5 text-center font-bold bg-slate-950/80 text-cyan-300 rounded-md border border-cyan-400/50">...</span>${msg2Parts[1]}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Клавіатура вибору відповіді -->
+                    <div class="p-3 bg-slate-900 border-t border-slate-800">
+                        <p class="text-[11px] text-slate-400 text-center mb-2">Обери правильний варіант для відповіді:</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            ${q.options.map(opt => `
+                                <button onclick="checkMode2('${opt}', this)" class="chat-opt-btn py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-display font-bold text-sm text-white transition-all active:scale-95">
+                                    ${opt}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkMode2(selected, btnElement) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selected === q.correct;
+
+            const chatBlank = document.getElementById("chat-blank");
+            chatBlank.textContent = selected;
+
+            const allBtns = document.querySelectorAll(".chat-opt-btn");
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent.trim() === q.correct) {
+                    btn.classList.add("bg-emerald-500/25", "border-emerald-500", "text-emerald-300");
+                } else if (btn === btnElement && !isCorrect) {
+                    btn.classList.add("bg-rose-500/25", "border-rose-500", "text-rose-300", "animate-shake");
+                } else {
+                    btn.classList.add("opacity-40");
+                }
+            });
+
+            if (isCorrect) {
+                chatBlank.classList.replace("text-cyan-300", "text-emerald-300");
+                chatBlank.classList.replace("border-cyan-400/50", "border-emerald-400");
+            } else {
+                chatBlank.classList.replace("text-cyan-300", "text-rose-300");
+                chatBlank.classList.replace("border-cyan-400/50", "border-rose-400");
+            }
+
+            handleAnswerResult(isCorrect, q.explanation);
+        }
+
+        // --- РЕНДЕР РЕЖИМУ 3: ДЕТЕКТИВ ПОМИЛОК ---
+        function renderMode3(q, container) {
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div class="flex items-center gap-2 text-xs text-pink-300 font-semibold">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Крок 1: Клікни на слово з помилкою у реченні</span>
+                    </div>
+
+                    <div id="detective-sentence" class="flex flex-wrap gap-2 p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        ${q.words.map((word, idx) => `
+                            <button onclick="selectDetectiveWord(${idx})" id="det-word-${idx}" class="det-word-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-display font-bold text-lg text-white transition-all">
+                                ${word}
+                            </button>
+                        `).join("")}
+                    </div>
+
+                    <div id="detective-fix-area" class="hidden space-y-3 pt-2 animate-fade-in">
+                        <p id="detective-step2-label" class="text-xs text-cyan-300 font-semibold flex items-center gap-1.5">
+                            <i data-lucide="wrench" class="w-4 h-4"></i>
+                            <span>Крок 2: На що замінимо обране слово?</span>
+                        </p>
+                        <div class="grid grid-cols-3 gap-3">
+                            ${q.options.map(opt => `
+                                <button onclick="checkMode3('${opt}', this)" class="det-opt-btn py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 font-display font-bold text-base text-white transition-all active:scale-95">
+                                    ${opt}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectDetectiveWord(index) {
+            if (state.answered) return;
+            const q = state.questions[state.currentIndex];
+
+            // Підсвічуємо вибір користувача
+            document.querySelectorAll(".det-word-btn").forEach((btn, idx) => {
+                btn.classList.remove("border-neonPink", "bg-pink-500/20", "text-pink-200", "animate-shake");
+                if (idx === index) {
+                    btn.classList.add("border-neonPink", "bg-pink-500/20", "text-pink-200");
+                }
+            });
+
+            // Перевіряємо, чи це слово з помилкою (або сусіднє у випадку подвійної заміни)
+            const isTargetWord = (index === q.errorIndex) || (q.fixedFullReplace && index === q.errorIndex + 1);
+
+            if (!isTargetWord) {
+                const wrongBtn = document.getElementById(`det-word-${index}`);
+                wrongBtn.classList.add("animate-shake");
+                document.getElementById("detective-fix-area").classList.add("hidden");
+                return;
+            }
+
+            state.selectedWordIndex = index;
+            if (q.fixedFullReplace) {
+                document.getElementById(`det-word-${q.errorIndex}`).classList.add("border-neonPink", "bg-pink-500/20");
+                document.getElementById(`det-word-${q.errorIndex + 1}`).classList.add("border-neonPink", "bg-pink-500/20");
+            }
+            document.getElementById("detective-fix-area").classList.remove("hidden");
+        }
+
+        function checkMode3(selected, btnElement) {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selected === q.correct;
+
+            const allBtns = document.querySelectorAll(".det-opt-btn");
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.textContent.trim() === q.correct) {
+                    btn.classList.add("bg-emerald-500/25", "border-emerald-500", "text-emerald-300");
+                } else if (btn === btnElement && !isCorrect) {
+                    btn.classList.add("bg-rose-500/25", "border-rose-500", "text-rose-300", "animate-shake");
+                } else {
+                    btn.classList.add("opacity-40");
+                }
+            });
+
+            // Оновлюємо слово в реченні
+            const targetBtn = document.getElementById(`det-word-${q.errorIndex}`);
+            if (q.fixedFullReplace) {
+                document.getElementById(`det-word-${q.errorIndex + 1}`).classList.add("hidden");
+            }
+            targetBtn.textContent = q.correct;
+            targetBtn.classList.remove("border-neonPink", "bg-pink-500/20", "text-pink-200");
+            targetBtn.classList.add("border-emerald-500", "bg-emerald-500/20", "text-emerald-300");
+
+            handleAnswerResult(isCorrect, q.explanation);
+        }
+
+        // --- РЕНДЕР РЕЖИМУ 4: КОНСТРУКТОР РЕЧЕНЬ ---
+        function renderMode4(q, container) {
+            // Перемішуємо слова
+            state.builtWords = [];
+            state.availableWords = [...q.words].sort(() => Math.random() - 0.5);
+            // Гарантуємо, що перемішаний масив не збігається з правильною відповіддю
+            if (state.availableWords.join(" ") === q.correct.join(" ")) {
+                state.availableWords.reverse();
+            }
+
+            container.innerHTML = `
+                <div class="space-y-6">
+                    <div>
+                        <span class="text-xs text-slate-400 uppercase tracking-wider font-bold">Переклади та склади речення:</span>
+                        <p class="font-display text-xl sm:text-2xl font-bold text-white mt-1">«${q.translation}»</p>
+                    </div>
+
+                    <!-- Зона побудови речення -->
+                    <div id="builder-target" class="min-h-[4.5rem] p-3.5 rounded-2xl bg-slate-900/90 border-2 border-dashed border-slate-700 flex flex-wrap items-center gap-2 transition-colors">
+                        <span class="text-sm text-slate-500 select-none">Натискай на слова нижче, щоб зібрати речення...</span>
+                    </div>
+
+                    <!-- Банк слів -->
+                    <div id="builder-bank" class="flex flex-wrap gap-2.5 justify-center pt-2">
+                        <!-- Генерується динамічно -->
+                    </div>
+
+                    <!-- Кнопка перевірки -->
+                    <div class="flex justify-end pt-2">
+                        <button id="check-builder-btn" onclick="checkMode4()" disabled class="px-6 py-3 rounded-xl bg-gradient-to-r from-neonAmber to-orange-500 disabled:opacity-40 disabled:cursor-not-allowed font-display font-bold text-sm text-slate-950 shadow-lg transition-all active:scale-95">
+                            Перевірити порядок слів
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            updateBuilderUI();
+        }
+
+        function updateBuilderUI() {
+            const targetEl = document.getElementById("builder-target");
+            const bankEl = document.getElementById("builder-bank");
+            const checkBtn = document.getElementById("check-builder-btn");
+
+            if (state.builtWords.length === 0) {
+                targetEl.innerHTML = `<span class="text-sm text-slate-500 select-none">Натискай на слова нижче, щоб зібрати речення...</span>`;
+            } else {
+                targetEl.innerHTML = state.builtWords.map((item, idx) => `
+                    <button onclick="removeWordFromSentence(${idx})" class="px-3.5 py-2 rounded-xl bg-neonPurple/25 border border-neonPurple/60 font-display font-bold text-base text-white hover:bg-rose-500/20 hover:border-rose-400 transition-all">
+                        ${item.word}
+                    </button>
+                `).join("");
+            }
+
+            bankEl.innerHTML = state.availableWords.map((word, idx) => {
+                const isUsed = state.builtWords.some(item => item.origIdx === idx);
+                return `
+                    <button onclick="addWordToSentence(${idx})" ${isUsed ? "disabled" : ""} class="px-4 py-2.5 rounded-xl border font-display font-bold text-base transition-all ${
+                        isUsed 
+                        ? "bg-slate-900/40 border-slate-800 text-slate-600 cursor-default" 
+                        : "bg-slate-800 hover:bg-slate-700 border-slate-700 text-white active:scale-95 shadow"
+                    }">
+                        ${word}
+                    </button>
+                `;
+            }).join("");
+
+            checkBtn.disabled = state.builtWords.length !== state.availableWords.length || state.answered;
+        }
+
+        function addWordToSentence(origIdx) {
+            if (state.answered) return;
+            state.builtWords.push({
+                word: state.availableWords[origIdx],
+                origIdx: origIdx
+            });
+            updateBuilderUI();
+        }
+
+        function removeWordFromSentence(builtIdx) {
+            if (state.answered) return;
+            state.builtWords.splice(builtIdx, 1);
+            updateBuilderUI();
+        }
+
+        function checkMode4() {
+            if (state.answered) return;
+            state.answered = true;
+
+            const q = state.questions[state.currentIndex];
+            const userSentence = state.builtWords.map(i => i.word).join(" ");
+            const correctSentence = q.correct.join(" ");
+            const isCorrect = userSentence === correctSentence;
+
+            const targetEl = document.getElementById("builder-target");
+            document.getElementById("check-builder-btn").classList.add("hidden");
+
+            if (isCorrect) {
+                targetEl.classList.remove("border-slate-700");
+                targetEl.classList.add("border-emerald-500", "bg-emerald-500/10");
+            } else {
+                targetEl.classList.remove("border-slate-700");
+                targetEl.classList.add("border-rose-500", "bg-rose-500/10", "animate-shake");
+                // Показуємо правильний варіант під реченням користувача
+                const fixNote = document.createElement("div");
+                fixNote.className = "w-full mt-2 pt-2 border-t border-rose-500/30 text-xs text-emerald-300 font-medium";
+                fixNote.innerHTML = `Правильний порядок: <b class="font-display text-sm">${correctSentence}</b>`;
+                targetEl.appendChild(fixNote);
+            }
+
+            handleAnswerResult(isCorrect, q.explanation);
+        }
+
+        // ==========================================
+        // 5. ОБРОБКА РЕЗУЛЬТАТУ ВІДПОВІДІ ТА ПЕРЕХІД
+        // ==========================================
+        function handleAnswerResult(isCorrect, explanation) {
+            const panel = document.getElementById("feedback-panel");
+            const iconBox = document.getElementById("feedback-icon");
+            const titleEl = document.getElementById("feedback-title");
+            const expEl = document.getElementById("feedback-explanation");
+            const nextBtn = document.getElementById("next-btn");
+
+            panel.classList.remove("hidden", "bg-emerald-950/60", "border-emerald-500/40", "bg-rose-950/60", "border-rose-500/40");
+            iconBox.classList.remove("bg-emerald-500/20", "text-emerald-400", "bg-rose-500/20", "text-rose-400");
+            nextBtn.classList.remove("bg-emerald-500", "hover:bg-emerald-400", "bg-rose-500", "hover:bg-rose-400");
+
+            if (isCorrect) {
+                state.streak += 1;
+                const earnedXp = 10 + (state.streak >= 3 ? 5 : 0);
+                state.xp += earnedXp;
+                state.roundXp += earnedXp;
+                state.correctCount += 1;
+
+                panel.classList.add("bg-emerald-950/60", "border-emerald-500/40");
+                iconBox.classList.add("bg-emerald-500/20", "text-emerald-400");
+                iconBox.innerHTML = `<i data-lucide="check-circle-2" class="w-6 h-6"></i>`;
+                titleEl.textContent = state.streak >= 3 ? `Супер! Серія ${state.streak} 🔥 (+${earnedXp} XP)` : `Правильно! (+${earnedXp} XP)`;
+                titleEl.className = "font-display font-bold text-lg text-emerald-300";
+                nextBtn.classList.add("bg-emerald-500", "hover:bg-emerald-400");
+            } else {
+                state.streak = 0;
+
+                panel.classList.add("bg-rose-950/60", "border-rose-500/40");
+                iconBox.classList.add("bg-rose-500/20", "text-rose-400");
+                iconBox.innerHTML = `<i data-lucide="alert-circle" class="w-6 h-6"></i>`;
+                titleEl.textContent = "Майже! Зверни увагу на правило:";
+                titleEl.className = "font-display font-bold text-lg text-rose-300";
+                nextBtn.classList.add("bg-rose-500", "hover:bg-rose-400");
+            }
+
+            expEl.textContent = explanation;
+            updateStatsUI();
+            lucide.createIcons();
+        }
+
+        function nextQuestion() {
+            state.currentIndex += 1;
+            if (state.currentIndex < state.questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("progress-bar").style.width = "100%";
+            document.getElementById("exercise-view").classList.add("hidden");
+            document.getElementById("results-view").classList.remove("hidden");
+
+            const total = state.questions.length;
+            const accuracy = Math.round((state.correctCount / total) * 100);
+
+            document.getElementById("result-accuracy").textContent = `${accuracy}%`;
+            document.getElementById("result-xp").textContent = `+${state.roundXp} XP`;
+
+            const badgeEl = document.getElementById("rank-badge");
+            const msgEl = document.getElementById("results-message");
+
+            if (accuracy === 100) {
+                badgeEl.textContent = "🏆 Pronomen-Legende";
+                msgEl.textContent = "Ідеальний результат! Жодної помилки — ти справжній майстер німецьких займенників!";
+                triggerConfetti();
+            } else if (accuracy >= 75) {
+                badgeEl.textContent = "⚡ Dativ & Akkusativ Profi";
+                msgEl.textContent = "Крутий результат! Ти вже дуже впевнено розрізняєш відмінки.";
+                triggerConfetti();
+            } else {
+                badgeEl.textContent = "🚀 Grammatik-Entdecker";
+                msgEl.textContent = "Гарний старт! Зазирни у Шпаргалку та спробуй ще раз, щоб побити свій рекорд.";
+            }
+
+            // Позначаємо пройдений режим на головному екрані
+            const modeBadge = document.getElementById(`badge-mode-${state.currentMode}`);
+            if (modeBadge) {
+                modeBadge.textContent = `Пройдено (${accuracy}%)`;
+                modeBadge.classList.remove("bg-slate-800", "text-slate-400");
+                modeBadge.classList.add("bg-emerald-500/20", "text-emerald-300", "border", "border-emerald-500/30");
+            }
+        }
+
+        function triggerConfetti() {
+            if (typeof confetti === "function") {
+                confetti({
+                    particleCount: 80,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#8B5CF6', '#06B6D4', '#10B981', '#EC4899']
+                });
+            }
+        }
+    </script>
+</body>
+</html>
